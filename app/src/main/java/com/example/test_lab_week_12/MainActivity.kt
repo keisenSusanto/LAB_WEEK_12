@@ -12,6 +12,7 @@ import com.example.test_lab_week_12.model.Movie
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 import androidx.lifecycle.Lifecycle
+import java.util.Calendar
 
 class MainActivity : AppCompatActivity() {
 
@@ -46,10 +47,17 @@ class MainActivity : AppCompatActivity() {
 
                 // Collect Movies
                 launch {
-                    movieViewModel.popularMovies.collect { popularMovies ->
-                        movieAdapter.addMovies(popularMovies)
+                    movieViewModel.popularMovies.collect { movies ->
+                        val currentYear = Calendar.getInstance().get(Calendar.YEAR).toString()
+
+                        val filteredMovies = movies
+                            .filter { movie -> movie.releaseDate?.startsWith(currentYear) == true }
+                            .sortedByDescending { it.popularity }
+
+                        movieAdapter.addMovies(filteredMovies)
                     }
                 }
+
 
                 // Collect Errors
                 launch {
